@@ -17,24 +17,19 @@ segment. Treat each run as a real action with real consequences.
 
 ## Privilege and `sudo`
 
-Some operations need elevated privileges and run under `sudo`:
+Raw-packet tools go through one rule: root, or the NET_RAW cap of the RedZone
+box, runs them directly; otherwise `sudo`; otherwise FeedYourSpider stops.
 
-- **Always elevated:** tcpdump, hping3, arp-scan, Masscan, and TShark live
-  capture.
-- **Conditionally elevated:** Nmap, when the chosen mode includes `-sS`, `-A`,
-  or `-p-` (raw-socket scans).
+- **Always raw:** tcpdump, hping3, arp-scan, Masscan, TShark live capture.
+- **nmap:** the `syn` and `aggressive` modes.
 
-The launcher prints the exact command before each run and tells you when it is
-elevating. Review the command, especially in any "Custom args" mode, before
-confirming. On Linux you will be prompted for your password; on macOS,
-Homebrew installs run without `sudo`.
+The command is printed before it runs. Review it, especially in a `custom` mode.
 
-## Custom args are an escape hatch
+## Custom mode is an escape hatch
 
-Every tool offers a "Custom args" mode that splits your input on whitespace
-and passes it straight to the underlying binary (with `sudo` where the module
-specifies it). These inputs are **not** shape-validated. Treat them exactly as
-you would a raw shell command line.
+Every tool has a `custom` mode that passes your words, split on spaces, straight
+to the tool (through the privilege rule above for raw tools). They are **not**
+validated: treat them as a raw command line.
 
 ## Reporting a vulnerability
 
@@ -43,7 +38,7 @@ This policy covers vulnerabilities in **the wrapper itself**, for example:
 - Command injection through unsanitized prompts.
 - Path traversal in output-file handling.
 - Privilege-escalation paths introduced by the launcher's `sudo` use.
-- Tampered automatic-installation flows.
+- A tampered install: `install.sh` downloads (nikto) are pinned by SHA-256.
 
 Vulnerabilities in the **wrapped tools themselves** are out of scope; report
 those to their upstream maintainers.
@@ -54,8 +49,8 @@ those to their upstream maintainers.
    <https://github.com/WhiteMuush/FeedYourSpider/security/advisories/new>
 2. The maintainer's contact email on their GitHub profile.
 
-Include a description and impact, reproduction steps (menu choices, prompt
-inputs, environment), the commit SHA or release tag, and whether you intend to
+Include a description and impact, reproduction steps (the command or menu choices,
+environment), the commit SHA or release tag, and whether you intend to
 publish a write-up.
 
 ### What to expect

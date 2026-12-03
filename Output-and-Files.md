@@ -12,7 +12,7 @@ Each tool writes into its own directory:
 $FEEDYOURSPIDER_OUTPUT_ROOT/feedyourspider_<tool>/
 ```
 
-`FEEDYOURSPIDER_OUTPUT_ROOT` defaults to `$HOME`. So out of the box you get:
+`FEEDYOURSPIDER_OUTPUT_ROOT` defaults to `$REDZONE_DATA` in a RedZone box (the kept data folder), else `$HOME`. So out of the box you get:
 
 ```
 $HOME/feedyourspider_nmap/
@@ -26,7 +26,7 @@ $HOME/feedyourspider_dnsenum/
 $HOME/feedyourspider_whatweb/
 ```
 
-The directory is created on demand by the `fys_outdir <tool>` helper the first
+The directory is created on demand by the `out_dir <tool>` helper the first
 time you run that tool. (hping3 prints to screen and does not create a folder.)
 
 ## Redirecting all output
@@ -44,9 +44,8 @@ home directory.
 
 ## File naming
 
-File names are timestamped with `fys_timestamp` (`YYYYMMDD_HHMMSS`), and any
-user-supplied component that becomes part of a filename is sanitized by
-`fys_safe_name`, which replaces every character outside `[A-Za-z0-9._-]` with
+File names are built by `out_file`: a timestamp (`YYYYMMDD_HHMMSS`) is
+appended, and every user-supplied part is sanitized: it replaces every character outside `[A-Za-z0-9._-]` with
 `_`. That keeps targets like `192.168.1.0/24` or `http://host/path` from
 breaking the path.
 
@@ -57,15 +56,16 @@ Representative names per tool:
 | Nmap | `scan_<target>_<ts>.{nmap,gnmap,xml}` |
 | Netcat (connect) | `connect_<target>_<port>_<ts>.log` |
 | Netcat (listen) | `listen_<port>_<ts>.log` |
+| Netcat (receive) | `--name`, else `received_<ts>` |
 | Tcpdump | `capture_<ts>.pcap` |
 | TShark (live) | `capture_<ts>.pcap` |
 | arp-scan | `localnet_<ts>.txt` / `scan_<cidr>_<ts>.txt` |
 | Masscan | `masscan_<target>_<ts>.gnmap` |
-| Nikto | `scan_<ts>.txt` / `scan_<host>_<port>_<ts>.txt` |
+| Nikto | `scan_<urlhost>_<ts>.txt` / `scan_<host>_<port>_<ts>.txt` |
 | dnsenum | `enum_<domain>_<ts>.txt` |
-| WhatWeb | `identify_<ts>.txt` |
+| WhatWeb | `identify_<urlhost>_<ts>.txt` |
 
-The exact path is printed (via `log_info`) before each run starts.
+The path is printed when the run ends, with the result: `[+] <tool> done: <path>`.
 
 ## Color and machine-readable logs
 

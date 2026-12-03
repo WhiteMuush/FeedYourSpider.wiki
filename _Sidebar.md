@@ -5,7 +5,6 @@
 **Getting started**
 - [Installation](Installation)
 - [Usage](Usage)
-- [Automatic Installation](Automatic-Installation)
 
 **Reference**
 - [Tools Reference](Tools-Reference)
